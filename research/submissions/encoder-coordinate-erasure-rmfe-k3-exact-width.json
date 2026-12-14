@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Encoder-coordinate erasure binary RMFE at k=3 needs width exactly 6: one erased encoder coordinate costs +1 over the optimum d*(3)=5",
+  "claim": "EncoderErasure.encoder_erasure_width_exact proves in Lean 4.36/Mathlib the exact width for encoder-coordinate-erasure binary RMFE at k=3. Model: GF(2^d) in the polynomial basis (d-bit numbers, xor addition, carryless multiplication modulo x^3+x+1, x^4+x+1, x^5+x^2+1, x^6+x+1 for d=3,4,5,6); a linear encoder F2^3 -> GF(2^d) with linearly independent columns u0,u1,u2; erasing encoder coordinate i zeroes bit i of BOTH encodings before the field multiplication; a linear decoder (one parity mask per output bit, allowed to depend on i) must then recover the coordinatewise product a-bullet-b in F2^3 for all a,b. Result: no scheme exists for d=3,4,5, and an explicit scheme exists for d=6 (columns u=[29,22,44], decoder masks per erasure i=0..5: [57,49,56],[23,7,56],[21,59,23],[25,9,39],[28,27,63],[61,11,33]). Hence the minimum width is exactly 6: tolerating one erased encoder coordinate costs +1 over the ordinary RMFE optimum d*(3)=5, an anomaly at k=3 (at k=2 the ordinary optimum 3 already tolerates encoder-coordinate erasure). Proof: for each erasure the decoder psi is surjective with psi(x_j*x_j)=e_j for the erased columns x_j, so rank-nullity gives finrank ker psi = d-3; the crosses x0*x1, x0*x2 are linearly independent inside ker psi, forcing d>=5. At d=5, ker psi is exactly span{x0*x1,x0*x2}, so x1*x2 is a combination of the two crosses; three of the four coefficient cases contradict column independence and the fourth forces the cross relation x0*x1 xor x0*x2 xor x1*x2 = 0 for every erased coordinate i<5; a finite check shows no independent triple in GF(32) satisfies this for all five erasures. The d=6 construction is verified by direct finite check over all erasures, inputs and outputs. The root statement is anchored on the pinned EthLib chi step (FIPS 202 3.2.4): its AND term is the binary channel product that RMFE packing multiplies in packed form, and the exact-width result above is the second conjunct.",
+  "novelty": "Checked 2026-12-14 against the keccak-proving open PR list and credited ledger search: no open or credited record treats erasure of an ENCODER coordinate (bit deleted from both encodings before multiplication). Nearest neighbours are different erasure points or no erasure: open PR #1090 (erasure-resilient width exactly k+t) erases PRODUCT coordinates after multiplication, a different model where each erased coordinate costs exactly one width; open PR #1202 is a counting frontier for product erasure+error; open PR #1230 bounds contiguous coefficient reads of the product; open PR #1131 is a coefficient-read budget. Ordinary (no-erasure) k=3 optimum d*(3)=5 is classical and is not reproved here as the contribution; the new content is that encoder-coordinate erasure at k=3 is NOT free at the optimum -- width 5 is impossible via the cross-relation obstruction, and width 6 is attained explicitly, so the exact erasure width is 6 = d*(3)+1. The cross-relation mechanism (ker psi spanned by two crosses at the optimum forces x0*x1 xor x0*x2 xor x1*x2=0 per erasure, unsatisfiable over all five coordinates) is the new step.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving open PR #1090: erasure-resilient binary RMFE width is exactly k+t, t erased product coordinates cost t width",
+      "relationship": "Closest erasure neighbour but erasure is applied to product coordinates after multiplication. Here the erased coordinate is removed from both encodings before multiplication, which changes the algebra: at k=3 the cost over the no-erasure optimum is exactly +1 (width 6), not a k+t law."
+    },
+    {
+      "reference": "keccak-proving open PR #1202: RMFE erasure+error joint frontier 2^k <= 2^(d-t) V(k,e)",
+      "relationship": "Counting bound for product-coordinate erasures/errors; it does not address encoder-coordinate erasure and gives no exact k=3 encoder-erasure width."
+    },
+    {
+      "reference": "keccak-proving open PR #1230: burst-read lower bound 2k-1 for contiguous coefficient reads; open PR #1131: coefficient-read budget frontier",
+      "relationship": "Readout restrictions on the product, arbitrary encoder/decoder. This bundle restricts the encoder side instead (a deleted encoding coordinate) with full product readout, and determines the exact width at k=3."
+    },
+    {
+      "reference": "Classical binary RMFE optimum d*(3)=5 (e.g. standard RMFE tables for leanVM#721 binary channel packing)",
+      "relationship": "Baseline: without erasure width 5 suffices and is optimal at k=3. This bundle shows that optimum does not survive encoder-coordinate erasure and pins the erasure width at exactly 6."
+    }
+  ],
+  "research_direction": "RMFE packing robustness frontier: encoder-coordinate erasure exact widths and the cross-relation obstruction at the optimum",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Question: product-coordinate erasure costs exactly t extra width (open PR #1090), so what does erasing one coordinate of the ENCODER (deleted from both operands before multiplication) cost at small k? At k=2 the optimum width 3 already tolerates it; at k=3 a computational search found width-6 schemes (e.g. columns [29,22,44] in GF(64)) but none at the optimum width 5. The obstruction was then identified: at d=5 each erasure decoder has 2-dimensional kernel spanned by two crosses x0*x1, x0*x2, forcing x1*x2 into that span and hence the cross relation x0*x1 xor x0*x2 xor x1*x2=0 for every erased coordinate, which no independent triple in GF(32) satisfies for all five coordinates (finite check). Formalized from scratch in Lean/Mathlib: generic carryless-multiplication distributivity, per-width field facts by finite check, rank-nullity plus cross independence for d>=5, the span/kernel argument at d=5, and the explicit d=6 construction. Prior-art search: open PR list of MuncleUscles/keccak-proving (erasure/channel searches) and credited-ledger code search on 2026-12-14; no encoder-coordinate erasure record found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/encoder-coordinate-erasure-rmfe-k3-exact-width.json",
+    "reproduce": "pnp check research/submissions/encoder-coordinate-erasure-rmfe-k3-exact-width.json --lean under Policy v7 (Lean 4.36 + EthLib); zero sorry/admit/native_decide/axiom declarations, and #print axioms EncoderErasure.encoder_erasure_width_exact reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1D01bB06984a7106d831ee33CdE294860e25a1A4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: identification of encoder-coordinate erasure as an unrecorded RMFE robustness model, computational search locating the width-6 construction and the width-5 gap, the cross-relation obstruction proof, the Lean/Mathlib formalization, and the duplicate check against the open PR list and credited ledger on 2026-12-14."
+  },
+  "limitations": "Exact width is determined at k=3 only, for one erased encoder coordinate, same linear encoder for both operands, linear decoder allowed to depend on the erased coordinate, polynomial-basis coordinates (the d=5 impossibility was also checked computationally for all six irreducible degree-5 polynomials, but the Lean proof formalizes x^5+x^2+1). Widths for general k, multiple encoder erasures, asymmetric encoders, and nonlinear decoders remain open; in particular whether the +1 anomaly persists or grows at k=4 (where random search found no width-7 or width-8 scheme) is not settled here. The model is stated directly over GF(2^d) bit representations rather than imported from an upstream PolyRMFE type."
+}
