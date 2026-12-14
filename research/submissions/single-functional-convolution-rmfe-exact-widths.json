@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Single-functional convolution RMFE exact widths: k on both sides, asymmetric nonlinear encoders, sparse two-coefficient readout (formal)",
+  "claim": "ConvFunctionalRmfe.result is the conjunction of the pinned EthLib chi lane formula EthLib.Cryptography.Hash.Keccak.chi_eq transcribed verbatim (first component, anchor only, not new) with two new components proved here in Lean 4.36/Mathlib. (1) scheme_iff: for every k, d1, d2, a single-functional convolution scheme exists iff k <= d1 and k <= d2. A scheme is two arbitrary encoders E1, E2 (not assumed linear, not assumed equal) from F2^k to binary polynomials Polynomial (ZMod 2) with all coefficients of E1 a vanishing at indices >= d1 and of E2 a at indices >= d2, plus one linear functional lam of the ordinary unreduced polynomial product (convolution, not pointwise multiplication) such that lam (E1 a * E2 b) = sum_i a_i b_i for all a, b: the parity of the k coordinatewise ANDs of Keccak chi channels is read from one polynomial product. (2) exists_sparse_scheme: width k on both sides is attained by one and the same linear encoder E on both sides and the sparse readout lam p = coeff (k-1) p plus coeff 0 p when k is even. The lower bound is linear independence of the coefficient vectors of the basis encodings via the Gram identity lam (E1 e_i * E2 e_j) = delta_ij, applied on each side separately, so asymmetry and nonlinearity buy nothing. The construction is an orthonormal basis for the Hankel form B(v,w) = sum_s v_s w_{k-1-s} (+ v_0 w_0 for even k), via a general lemma proved here: every nondegenerate symmetric bilinear form over F2 with nonzero diagonal has an orthonormal basis (exists_orthonormal_aux, by induction through the orthogonal complement of a diagonal-1 vector, with a dichotomy lemma handling the characteristic-vector case).",
+  "novelty": "Checked 2026-12-15 against the keccak-proving open PR titles (300 most recent; RMFE/packing/functional/Hankel/convolution search) and the merged research-branch submission filenames and contents. Nearest neighbours are the credited single-coefficient scalar RMFE records, where the readout is ONE selected product coefficient and the exact width is k for odd k but k+1 for even k, same encoder both sides (additive version and arbitrary-encoder version). This bundle settles the general linear-functional readout that those records leave open: allowing an arbitrary linear functional of the convolution product drops the even-k width from k+1 to exactly k (the extra constant-coefficient term in the sparse readout is exactly what the single-coefficient model cannot use), and the characterization is two-sided and asymmetric: widths d1, d2 are feasible iff both are at least k, for arbitrary different nonlinear encoders on the two sides. No open or credited record treats asymmetric widths or a general linear readout for the AND-parity functional in the polynomial-convolution model; the Hankel orthonormal-basis construction and the general F2 symmetric-bilinear orthonormal basis lemma are proved from scratch. This replaces the pointwise-product model of the author's earlier PR #1241 head, whose width count did not connect to polynomial packing; here the product is ordinary Polynomial (ZMod 2) multiplication throughout.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited record keccak-single-coefficient-scalar-rmfe-parity-width: exact width k (odd k) / k+1 (even k) for one selected product coefficient, additive encoder, arbitrary one-bit decoder",
+      "relationship": "Same AND-parity target and convolution product, but readout restricted to a single coefficient and one encoder. Here the readout is an arbitrary linear functional, which strictly improves even k from k+1 to k, and widths are asymmetric with different encoders per side."
+    },
+    {
+      "reference": "keccak-proving credited record keccak-nonlinear-encoder-scalar-rmfe-parity-width: arbitrary encoder, single coefficient, exact width k / k+1",
+      "relationship": "Shows nonlinearity buys nothing in the single-coefficient model. Here nonlinearity and asymmetry both buy nothing in the general linear-functional model, whose exact frontier is k on each side for every k."
+    },
+    {
+      "reference": "Binary polynomial RMFE channel packing PolyRMFE k d for leanVM#721 (full coordinatewise product recovery from one unreduced polynomial product, d*(16)=24, 50<=d*(32)<=52)",
+      "relationship": "Full-vector decoder analogue. This bundle is the single-functional (AND-parity) counterpart in the same convolution model: one linear readout of the packed product costs exactly width k per side, no overhead."
+    },
+    {
+      "reference": "Classical classification of symmetric bilinear forms over F2 (nondegenerate symmetric forms are alternating or congruent to the identity)",
+      "relationship": "The construction uses the non-alternating case for the Hankel form of the sparse readout; the orthonormal-basis existence is formalized from scratch here rather than imported, including the characteristic-vector dichotomy."
+    }
+  ],
+  "research_direction": "Single-functional and few-functional readouts of binary polynomial RMFE packings: exact width frontiers by readout type",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Question: in the polynomial-convolution RMFE model, what width does one linear functional of the product need to recover the parity of k AND channels, with possibly different encoders and widths on the two sides? The credited single-coefficient records give k+1 for even k, suggesting the parity obstruction is an artefact of reading one coefficient. A Hankel-form analysis shows the readout lam = coeff (k-1) (+ coeff 0 for even k) has nondegenerate symmetric Gram form with nonzero diagonal for every k, hence an orthonormal basis, giving width k; the Gram identity on basis inputs forces each side's basis-encoding coefficient vectors to be linearly independent, giving k <= d1 and k <= d2 for arbitrary encoders. Formalized from scratch in Lean/Mathlib: F2 diagonal-functional calculus, dichotomy lemma, orthonormal basis induction for symmetric bilinear forms over F2, Hankel form nondegeneracy and diagonal witness by parity, polynomial coefficient computations, scheme characterization. Duplicate check 2026-12-15: open PR titles and merged submission contents searched for functional/Hankel/convolution/parity RMFE; nearest records are the single-coefficient ones cited in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/single-functional-convolution-rmfe-exact-widths.json",
+    "reproduce": "pnp check research/submissions/single-functional-convolution-rmfe-exact-widths.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 + Mathlib, zero sorry/admit/native_decide/axiom declarations, and #print axioms ConvFunctionalRmfe.result reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1D01bB06984a7106d831ee33CdE294860e25a1A4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: posing the general linear-functional asymmetric-width question against the credited single-coefficient frontier, the Hankel-form construction with sparse two-coefficient readout, the general F2 orthonormal-basis lemma, the Lean/Mathlib formalization, and the duplicate check against open PRs and merged submissions on 2026-12-15."
+  },
+  "limitations": "The target functional is the full AND-parity sum_i a_i b_i; weighted or subset functionals, multiple simultaneous functionals, and decoders that are nonlinear in the product are not characterized here (the single-coefficient records cover one nonlinear-decoder special case). The scheme is stated directly over Mathlib Polynomial (ZMod 2), not imported from an upstream RMFE type; the root theorem ConvFunctionalRmfe.result conjoins the width characterization with a verbatim transcription of the pinned upstream EthLib chi formula (EthLib.Cryptography.Hash.Keccak.chi_eq, FIPS 202 3.2.4) as the upstream anchor required by the target rule -- that component is not claimed as new. Width is measured as coefficient support bound (degree < d), matching the PolyRMFE convention."
+}
